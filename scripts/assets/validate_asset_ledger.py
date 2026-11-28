@@ -85,7 +85,7 @@ def check_files(root: Path, ledger_path: Path, record: dict, require_local: bool
             continue
         if L.is_lfs_pointer(full):
             report.error(f"{ledger_path.name}:{record.get('asset_id')}: {path} is an unmaterialized Git LFS pointer; "
-                         "cannot verify asset bytes (run git lfs checkout, or git lfs pull if the object is not cached)")
+                         'cannot verify asset bytes (run git lfs checkout, or git lfs pull --exclude="" to fetch missing objects)')
             continue
         size = full.stat().st_size
         if entry.get("bytes") is not None and size != entry["bytes"]:

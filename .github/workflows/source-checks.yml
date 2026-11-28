@@ -15,9 +15,9 @@ concurrency:
 
 jobs:
   source:
-    name: Source / ${{ matrix.group }} (not release qualification)
+    name: Source / ${{ matrix.label || matrix.group }} (not release qualification)
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 35
+    timeout-minutes: ${{ matrix.group == 'assets' && 70 || 35 }}
     strategy:
       fail-fast: false
       matrix:
@@ -30,8 +30,7 @@ jobs:
           - group: tooling
             os: macos-15
           - group: assets
-            os: ubuntu-24.04
-          - group: audio
+            label: assets + audio
             os: ubuntu-24.04
     env:
       CARGO_BUILD_JOBS: 2
@@ -39,8 +38,16 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          lfs: ${{ matrix.group != 'rust' && matrix.group != 'gameplay' }}
+          lfs: false
           persist-credentials: false
+      - name: Pull full LFS assets
+        if: matrix.group == 'tooling' || matrix.group == 'assets'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git lfs install --local
+          git -c credential.helper= -c 'credential.https://github.com.helper=!gh auth git-credential' \
+            lfs pull --exclude=""
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
@@ -50,19 +57,33 @@ jobs:
             scripts/audio/requirements.txt
             scripts/qualification/source-checks-requirements.txt
       - name: Install pinned Python source-check dependencies
+        id: dependencies
         run: python -m pip install -r scripts/qualification/source-checks-requirements.txt
       - name: Install the repository Rust pin
         if: matrix.group == 'rust'
         run: |
           channel="$(python -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')"
           rustup toolchain install "$channel" --profile minimal --component rustfmt --component clippy
-      - name: Run selected source checks
+      - name: Run ${{ matrix.group }} source checks
+        timeout-minutes: 35
         run: python scripts/qualification/source_checks.py --group '${{ matrix.group }}' --output 'Saved/SourceChecks/ci-${{ matrix.group }}'
+      - name: Run audio source checks on the same checkout
+        if: ${{ !cancelled() && matrix.group == 'assets' && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 35
+        run: python scripts/qualification/source_checks.py --group audio --output Saved/SourceChecks/ci-audio
       - name: Preserve logs and partial or failed results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: source-checks-${{ matrix.group }}
           path: Saved/SourceChecks/ci-${{ matrix.group }}/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Preserve audio logs and partial or failed results
+        if: always() && matrix.group == 'assets'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: source-checks-audio
+          path: Saved/SourceChecks/ci-audio/
           if-no-files-found: warn
           retention-days: 14
