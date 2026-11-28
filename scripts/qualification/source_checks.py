@@ -270,7 +270,7 @@ def lfs_materialized() -> int:
             if stream.read(128).startswith(b"version https://git-lfs.github.com/spec/v1\n"):
                 missing.append(str(path.relative_to(ROOT)))
     if missing:
-        print("Unmaterialized LFS assets; run git lfs pull before validating asset bytes:")
+        print('Unmaterialized LFS assets; run git lfs pull --exclude="" before validating asset bytes:')
         print("\n".join(missing))
         return 1
     print(f"All {len(paths)} current-tree LFS files are materialized")

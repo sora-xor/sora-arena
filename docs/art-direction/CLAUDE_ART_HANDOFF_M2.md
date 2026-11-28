@@ -216,7 +216,7 @@ Report SM5 and SM6 results separately and honestly.
 Steps in order:
 
 1. Run `git fetch && git switch claude/photoreal-art` (or make your own
-   worktree), then `git lfs pull`.
+   worktree), then `git lfs pull --exclude=""`.
 2. Install the pinned tools: UE **5.8.3 CL 58210709** at
    `/Users/Shared/Epic Games/UE_5.8`, Blender **5.2.2**, Xcode **26.1.1**
    (project-scoped through `scripts/toolchain/doctor.py`) and Rust 1.97.1.

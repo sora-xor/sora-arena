@@ -19,7 +19,7 @@ import itertools
 R = Path(__file__).resolve().parents[2]
 FONT = R / 'Content/SourceArt/Fonts/NotoSansCJKjp-Regular.otf'
 if FONT.stat().st_size < 1000:
-    raise RuntimeError('Materialize the shipped HUD font: git lfs pull --include=Content/SourceArt/Fonts/NotoSansCJKjp-Regular.otf')
+    raise RuntimeError('Materialize the shipped HUD font: git lfs pull --exclude="" --include=Content/SourceArt/Fonts/NotoSansCJKjp-Regular.otf')
 font = ImageFont.truetype(str(FONT), 38)
 po = (R / 'Content/Localization/Game/en/Game.po').read_text()
 strings = {k: (j, e) for k, j, e in re.findall('msgctxt "([^"\\n]+)"\\nmsgid "([^"\\n]+)"\\nmsgstr "([^"\\n]+)"', po)}

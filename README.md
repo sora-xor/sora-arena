@@ -27,6 +27,19 @@ proving. Narrow, unregistered movement, fixed-scene hit, and fixed-scene kill
 research proofs fit individually; [the feasibility record](docs/proof/arena-feasibility.md) tracks
 their measured scope and the required staged full-match proof work.
 
+## Cloning source art
+
+A normal Git LFS clone leaves files under `Content/SourceArt/` as pointers.
+For art production, Unreal imports, or full source validation, download all
+LFS files for the current revision:
+
+```sh
+git lfs pull --exclude=""
+```
+
+Repeat after switching revisions when you need the new art. To work on audio
+alone, use `git lfs pull --exclude="" --include="Content/SourceArt/Audio/**"`.
+
 ## Run the deterministic reference
 
 ```sh

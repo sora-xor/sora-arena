@@ -18,7 +18,7 @@ macOS, the existing gameplay drivers require the Xcode path recorded in
 location. These are host C++ rule tests, not Unreal builds or platform parity.
 
 ```sh
-git lfs pull
+git lfs pull --exclude=""
 python3.11 -m venv Local/source-checks-venv
 Local/source-checks-venv/bin/python -m pip install -r scripts/qualification/source-checks-requirements.txt
 Local/source-checks-venv/bin/python scripts/qualification/source_checks.py
@@ -105,13 +105,14 @@ and wallet/validator trials, complete native proofs and economic settlement.
 
 ## CI
 
-`.github/workflows/source-checks.yml` runs the five groups independently on
-pull requests, pushes to `master`, and manual dispatch. LFS checkout is mandatory
-for tooling, asset and audio jobs; Rust and gameplay need only regular Git
-source. Pinned Python dependencies are installed for every job. The Rust job installs the repository pin;
-the runner then verifies it. Action revisions are pinned to commit IDs. No job
-uses `continue-on-error`; one group's failure does not prevent the others
-from producing evidence. Logs and partial reports upload even on failure.
+`.github/workflows/source-checks.yml` runs five groups across four jobs on pull
+requests, pushes to `master`, and manual dispatch. Assets and audio run in sequence
+on one fully populated Ubuntu checkout. Each writes its own report and artifact.
+Once setup succeeds, audio runs even if assets fails. Tooling uses a full macOS
+checkout. Rust and gameplay use ordinary Git files and LFS pointers.
+Each job installs the pinned Python dependencies. The Rust job also installs and
+verifies the repository toolchain pin. The workflow pins actions to commit IDs
+and uploads available logs and partial reports even on failure.
 
 CI is a source gate, not a packaged-game or complete-release pipeline. A failed
 checkout or dependency installation can occur before a report exists and must
